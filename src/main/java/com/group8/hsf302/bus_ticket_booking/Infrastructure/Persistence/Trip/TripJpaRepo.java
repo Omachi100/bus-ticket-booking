@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -13,24 +14,68 @@ import java.util.List;
 import java.util.UUID;
 
 @Repository
-public interface TripJpaRepo extends JpaRepository<Trip, UUID> {
+public interface TripJpaRepo
+        extends JpaRepository<Trip, UUID> {
 
-    // ===== Customer (Viet) - E1: tim chuyen theo trang thai + diem di/den + khoang ngay di =====
-    // Truong "status" cua Trip la kieu TripStatus (thong nhat 1 truong). Khach chi thay chuyen SCHEDULED.
-    List<Trip> findByStatusAndDestinationFromIgnoreCaseAndDestinationToIgnoreCaseAndDepartureTimeBetweenOrderByDepartureTimeAsc(
-            TripStatus status, String destinationFrom, String destinationTo,
-            LocalDateTime start, LocalDateTime end);
+    // ===== Customer =====
 
-    // ===== Driver (An) =====
-    List<Trip> findByDriverName(String driverName);
+    List<Trip>
+    findByStatusAndDestinationFromIgnoreCaseAndDestinationToIgnoreCaseAndDepartureTimeBetweenOrderByDepartureTimeAsc(
+            TripStatus status,
+            String destinationFrom,
+            String destinationTo,
+            LocalDateTime start,
+            LocalDateTime end
+    );
 
-    // ===== Admin (B4 - Quan): tim chuyen theo ten tuyen =====
-    Page<Trip> findByRouteNameContainingIgnoreCase(String name, Pageable pageable);
+    // ===== Staff =====
 
-    // ===== Goi y thanh pho cho o tim kiem (FE hien datalist de khoi go tay) =====
-    @Query("select distinct t.destinationFrom from Trip t order by t.destinationFrom")
+    @Query("""
+            select distinct t
+            from Trip t
+            left join fetch t.route
+            left join fetch t.bus
+            where lower(t.destinationFrom) = lower(:from)
+              and lower(t.destinationTo) = lower(:to)
+              and t.departureTime >= :start
+              and t.departureTime <= :end
+              and t.status = :status
+            order by t.departureTime asc
+            """)
+    List<Trip> searchAvailableTrips(
+            @Param("from") String from,
+            @Param("to") String to,
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end,
+            @Param("status") TripStatus status
+    );
+
+    // ===== Driver =====
+
+    List<Trip> findByDriverName(
+            String driverName
+    );
+
+    // ===== Admin =====
+
+    Page<Trip> findByRouteNameContainingIgnoreCase(
+            String name,
+            Pageable pageable
+    );
+
+    // ===== Gợi ý tìm kiếm =====
+
+    @Query("""
+            select distinct t.destinationFrom
+            from Trip t
+            order by t.destinationFrom
+            """)
     List<String> findDistinctDepartureCities();
 
-    @Query("select distinct t.destinationTo from Trip t order by t.destinationTo")
+    @Query("""
+            select distinct t.destinationTo
+            from Trip t
+            order by t.destinationTo
+            """)
     List<String> findDistinctArrivalCities();
 }

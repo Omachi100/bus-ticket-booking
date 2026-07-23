@@ -7,6 +7,12 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-public interface RouteStationRepo{
+public interface RouteStationRepo {
+
     Optional<RouteStation> findById(UUID id);
+
+    Optional<RouteStation> findByRouteIdAndStationOrder(
+            UUID routeId,
+            Integer stationOrder
+    );
 }

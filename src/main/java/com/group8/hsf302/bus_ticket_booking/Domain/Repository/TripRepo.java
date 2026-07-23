@@ -10,30 +10,51 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Repository (interface o tang Domain) cho Trip. Cai dat that o Infrastructure (TripRepoImpl).
- * searchAvailable: E1 (tim chuyen con dat duoc). findById: E2/E3.
- * findByDriverName/save: nghiep vu Driver (An). findAll/delete/findByRouteName...: Admin (B4 - Quan).
+ * Repository dùng chung cho Customer, Driver, Admin và Staff.
  */
 public interface TripRepo {
-    // ===== Customer (Viet) =====
-    List<Trip> searchAvailable(String destinationFrom, String destinationTo,
-                               LocalDateTime startOfDay, LocalDateTime endOfDay);
+
+    // ===== Customer =====
+
+    List<Trip> searchAvailable(
+            String destinationFrom,
+            String destinationTo,
+            LocalDateTime startOfDay,
+            LocalDateTime endOfDay
+    );
+
+    // ===== Staff =====
+
+    List<Trip> searchAvailableTrips(
+            String from,
+            String to,
+            LocalDateTime start,
+            LocalDateTime end
+    );
+
+    // ===== Dùng chung =====
 
     Optional<Trip> findById(UUID id);
 
-    // ===== Driver (An) =====
-    List<Trip> findByDriverName(String driverName);
-
     Trip save(Trip trip);
 
-    // ===== Admin (B4 - quan ly chuyen) =====
+    // ===== Driver =====
+
+    List<Trip> findByDriverName(String driverName);
+
+    // ===== Admin =====
+
     Page<Trip> findAll(Pageable pageable);
 
-    Page<Trip> findByRouteNameContainingIgnoreCase(String name, Pageable pageable);
+    Page<Trip> findByRouteNameContainingIgnoreCase(
+            String name,
+            Pageable pageable
+    );
 
     void delete(Trip trip);
 
-    // ===== Goi y thanh pho cho o tim kiem (E1) =====
+    // ===== Gợi ý tìm kiếm =====
+
     List<String> findDistinctDepartureCities();
 
     List<String> findDistinctArrivalCities();

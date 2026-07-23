@@ -7,35 +7,80 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Repository cho SeatAvailability - 1 ban ghi = 1 ghe cua 1 chuyen.
- * Ghe co 3 trang thai: DA DAT (co bookingDetail), DANG GIU TAM (heldUntil con han), HET HAN GIU.
- * <ul>
- *   <li>countUnavailableSeats: dem ghe khong con trong (da dat + dang giu) -> so ghe trong (E1)</li>
- *   <li>findOccupiedSeatCodes: ma ghe bi khoa tren so do ghe (E2)</li>
- *   <li>findTakenSeatCodesByOthers: ghe bi NGUOI KHAC chiem (E3, chong dat trung)</li>
- *   <li>findActiveHolds / deleteHoldsOfAccount: giu ghe tam khi vao thanh toan</li>
- *   <li>deleteExpiredHolds: scheduler don ghe giu qua han</li>
- *   <li>findByBookingId: lay cac ghe cua 1 ve (E4/E5); delete: giai phong khi huy (E5)</li>
- * </ul>
+ * Repository dùng chung cho Customer và Staff.
  */
 public interface SeatAvailabilityRepo {
 
-    long countUnavailableSeats(UUID tripId, LocalDateTime now);
+    // ===== Customer =====
 
-    List<String> findOccupiedSeatCodes(UUID tripId, LocalDateTime now);
+    long countUnavailableSeats(
+            UUID tripId,
+            LocalDateTime now
+    );
 
-    List<String> findTakenSeatCodesByOthers(UUID tripId, List<String> seatCodes,
-                                            LocalDateTime now, UUID accountId);
+    List<String> findOccupiedSeatCodes(
+            UUID tripId,
+            LocalDateTime now
+    );
 
-    List<SeatAvailability> findActiveHolds(UUID tripId, UUID accountId, LocalDateTime now);
+    List<String> findTakenSeatCodesByOthers(
+            UUID tripId,
+            List<String> seatCodes,
+            LocalDateTime now,
+            UUID accountId
+    );
 
-    int deleteExpiredHolds(LocalDateTime now);
+    List<SeatAvailability> findActiveHolds(
+            UUID tripId,
+            UUID accountId,
+            LocalDateTime now
+    );
 
-    int deleteHoldsOfAccount(UUID tripId, UUID accountId);
+    int deleteExpiredHolds(
+            LocalDateTime now
+    );
 
-    List<SeatAvailability> findByBookingId(UUID bookingId);
+    int deleteHoldsOfAccount(
+            UUID tripId,
+            UUID accountId
+    );
 
-    SeatAvailability save(SeatAvailability seatAvailability);
+    List<SeatAvailability> findByBookingId(
+            UUID bookingId
+    );
 
-    void delete(SeatAvailability seatAvailability);
+    SeatAvailability save(
+            SeatAvailability seatAvailability
+    );
+
+    void delete(
+            SeatAvailability seatAvailability
+    );
+
+    // ===== Staff =====
+
+    List<SeatAvailability> findOverlappingSegments(
+            UUID tripId,
+            Integer pickupOrder,
+            Integer dropoffOrder
+    );
+
+    List<SeatAvailability> lockOverlappingSegments(
+            UUID tripId,
+            List<String> seatCodes,
+            Integer pickupOrder,
+            Integer dropoffOrder
+    );
+
+    List<SeatAvailability> findByBookingDetailIds(
+            List<UUID> bookingDetailIds
+    );
+
+    List<SeatAvailability> findExpiredHeldSeats(
+            LocalDateTime now
+    );
+
+    List<SeatAvailability> saveAll(
+            List<SeatAvailability> seats
+    );
 }

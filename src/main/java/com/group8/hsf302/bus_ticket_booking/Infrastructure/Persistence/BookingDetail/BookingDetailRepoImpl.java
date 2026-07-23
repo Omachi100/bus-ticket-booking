@@ -9,38 +9,61 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-public class BookingDetailRepoImpl implements BookingDetailRepo {
+public class BookingDetailRepoImpl
+        implements BookingDetailRepo {
 
     private final BookingDetailJpaRepo bookingDetailJpaRepo;
 
-    public BookingDetailRepoImpl(BookingDetailJpaRepo bookingDetailJpaRepo) {
+    public BookingDetailRepoImpl(
+            BookingDetailJpaRepo bookingDetailJpaRepo
+    ) {
         this.bookingDetailJpaRepo = bookingDetailJpaRepo;
     }
 
-    // ===== Customer (Viet) =====
     @Override
-    public BookingDetail save(BookingDetail bookingDetail) {
-        return bookingDetailJpaRepo.save(bookingDetail);
+    public BookingDetail save(
+            BookingDetail bookingDetail
+    ) {
+        return bookingDetailJpaRepo.save(
+                bookingDetail
+        );
     }
 
     @Override
-    public List<BookingDetail> findByBookingId(UUID bookingId) {
-        return bookingDetailJpaRepo.findByBookingId(bookingId);
+    public List<BookingDetail> saveAll(
+            List<BookingDetail> bookingDetails
+    ) {
+        return bookingDetailJpaRepo.saveAll(
+                bookingDetails
+        );
     }
 
     @Override
-    public void delete(BookingDetail bookingDetail) {
-        bookingDetailJpaRepo.delete(bookingDetail);
-    }
-
-    // ===== Driver (An) =====
-    @Override
-    public Optional<BookingDetail> findById(UUID id) {
+    public Optional<BookingDetail> findById(
+            UUID id
+    ) {
         return bookingDetailJpaRepo.findById(id);
+    }
+
+    @Override
+    public List<BookingDetail> findByBookingId(
+            UUID bookingId
+    ) {
+        return bookingDetailJpaRepo
+                .findByBooking_Id(bookingId);
     }
 
     @Override
     public List<BookingDetail> findAll() {
         return bookingDetailJpaRepo.findAll();
+    }
+
+    @Override
+    public void delete(
+            BookingDetail bookingDetail
+    ) {
+        bookingDetailJpaRepo.delete(
+                bookingDetail
+        );
     }
 }

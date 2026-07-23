@@ -8,6 +8,10 @@ import java.util.List;
 import java.util.UUID;
 
 @Repository
-public interface BookingDetailJpaRepo extends JpaRepository<BookingDetail, UUID> {
-    List<BookingDetail> findByBookingId(UUID bookingId);
+public interface BookingDetailJpaRepo
+        extends JpaRepository<BookingDetail, UUID> {
+
+    List<BookingDetail> findByBooking_Id(
+            UUID bookingId
+    );
 }

@@ -5,6 +5,7 @@ import com.group8.hsf302.bus_ticket_booking.Domain.Repository.PaymentRepo;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -12,7 +13,9 @@ public class PaymentRepoImpl implements PaymentRepo {
 
     private final PaymentJpaRepo paymentJpaRepo;
 
-    public PaymentRepoImpl(PaymentJpaRepo paymentJpaRepo) {
+    public PaymentRepoImpl(
+            PaymentJpaRepo paymentJpaRepo
+    ) {
         this.paymentJpaRepo = paymentJpaRepo;
     }
 
@@ -22,8 +25,22 @@ public class PaymentRepoImpl implements PaymentRepo {
     }
 
     @Override
-    public List<Payment> findByBookingId(UUID bookingId) {
-        return paymentJpaRepo.findByBookingId(bookingId);
+    public List<Payment> findByBookingId(
+            UUID bookingId
+    ) {
+        return paymentJpaRepo.findByBookingId(
+                bookingId
+        );
+    }
+
+    @Override
+    public Optional<Payment> findLatestByBookingId(
+            UUID bookingId
+    ) {
+        return paymentJpaRepo
+                .findFirstByBooking_IdOrderByCreatePaymentDesc(
+                        bookingId
+                );
     }
 
     @Override
