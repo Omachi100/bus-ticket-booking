@@ -4,6 +4,7 @@ import com.group8.hsf302.bus_ticket_booking.Domain.Model.RouteStation;
 import com.group8.hsf302.bus_ticket_booking.Domain.Repository.RouteStationRepo;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -24,6 +25,14 @@ public class RouteStationRepoImpl
             UUID id
     ) {
         return routeStationJpaRepo.findById(id);
+    }
+
+    @Override
+    public List<RouteStation> findByRouteId(
+            UUID routeId
+    ) {
+        return routeStationJpaRepo
+                .findByRouteIdOrderByStationOrderAsc(routeId);
     }
 
     @Override
