@@ -18,4 +18,6 @@ public interface RouteStationRepo {
             UUID routeId,
             Integer stationOrder
     );
+
+    List<RouteStation> findAll();
 }

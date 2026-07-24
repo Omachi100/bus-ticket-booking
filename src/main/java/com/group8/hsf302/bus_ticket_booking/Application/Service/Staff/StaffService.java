@@ -23,6 +23,8 @@ public interface StaffService {
             StaffTripSearchForm form
     );
 
+    List<String> getStationNames();
+
 
     /**
      * Lấy thông tin một chuyến để hiển thị trên màn hình chọn ghế.

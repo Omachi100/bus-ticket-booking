@@ -235,8 +235,28 @@
 <span class="material-symbols-outlined">directions_bus</span>
 </div>
 <div>
-<h3 class="font-headline-md text-headline-md text-on-surface">Hà Nội - Đà Nẵng</h3>
-<p class="font-body-md text-body-md text-on-surface-variant mt-1">24/07/2026 lúc 09:00 • Xe giường nằm 01</p>
+    <h3
+            class="font-headline-md text-headline-md text-on-surface"
+            th:text="|${trip.destinationFrom()} → ${trip.destinationTo()}|">
+        Tuyến xe
+    </h3>
+
+    <p class="font-body-md text-body-md text-on-surface-variant mt-1">
+    <span
+            th:text="${#temporals.format(
+                trip.departureTime(),
+                'dd/MM/yyyy HH:mm'
+            )}">
+        Thời gian
+    </span>
+
+        <span> • </span>
+
+        <span
+                th:text="|${trip.busName()} (${trip.licensePlate()})|">
+        Thông tin xe
+    </span>
+    </p>
 </div>
 </div>
 <div class="text-right">
@@ -303,21 +323,71 @@
 <div class="bg-surface-container-lowest rounded-[12px] p-lg border border-[#E5E7EB] shadow-[0px_1px_3px_rgba(0,0,0,0.05)]">
 <h2 class="font-headline-md text-headline-md text-on-surface mb-md">Tóm tắt booking</h2>
 <div class="flex flex-col gap-sm mb-md pb-md border-b border-outline-variant">
-<div class="flex justify-between items-start">
-<span class="font-body-md text-body-md text-on-surface-variant">Tuyến xe</span>
-<span class="font-body-md text-body-md text-on-surface font-semibold text-right">Hà Nội<br/><span class="material-symbols-outlined text-sm align-middle">arrow_downward</span><br/>Đà Nẵng</span>
-</div>
-<div class="flex justify-between">
-<span class="font-body-md text-body-md text-on-surface-variant">Khởi hành</span>
-<span class="font-body-md text-body-md text-on-surface font-semibold">09:00, 24/07</span>
-</div>
+
+
+    <div class="flex justify-between items-start gap-md">
+    <span class="font-body-md text-body-md text-on-surface-variant">
+        Tuyến xe
+    </span>
+
+        <span class="font-body-md text-body-md text-on-surface font-semibold text-right">
+        <span th:text="${pickupStation.stationName()}">
+            Điểm đón
+        </span>
+
+        <br/>
+
+        <span class="material-symbols-outlined text-sm align-middle">
+            arrow_downward
+        </span>
+
+        <br/>
+
+        <span th:text="${dropoffStation.stationName()}">
+            Điểm trả
+        </span>
+    </span>
+    </div>
+
+    <div class="flex justify-between gap-md">
+    <span class="font-body-md text-body-md text-on-surface-variant">
+        Khởi hành
+    </span>
+
+        <span
+                class="font-body-md text-body-md text-on-surface font-semibold text-right"
+                th:text="${#temporals.format(
+                trip.departureTime(),
+                'HH:mm, dd/MM/yyyy'
+            )}">
+        Thời gian
+    </span>
+    </div>
+
+
+
 </div>
 <div class="flex justify-between mb-sm">
 <span class="font-body-md text-body-md text-on-surface-variant">Số lượng ghế:</span>
-<span class="font-body-md text-body-md text-on-surface font-bold">1</span>
+    <span class="font-body-md text-body-md text-on-surface font-bold"
+            th:text="${#lists.size(selectedSeats)}">
+    1
+</span>
+
+
+
 </div>
-<div class="flex justify-between mb-md pb-md border-b border-outline-variant">
-<span class="font-body-md text-body-md text-on-surface-variant" th:text="|Số hành khách: ${#lists.size(selectedSeats)}|">Số hành khách:</span>
+    <div class="flex justify-between mb-md pb-md border-b border-outline-variant">
+    <span class="font-body-md text-body-md text-on-surface-variant">
+        Số hành khách:
+    </span>
+
+        <span
+                class="font-body-md text-body-md text-on-surface font-bold"
+                th:text="${#lists.size(selectedSeats)}">
+        1
+    </span>
+    </div>
 <span class="font-body-md text-body-md text-on-surface font-bold">1</span>
 </div>
 <div class="bg-[#FFF7ED] text-[#9a3412] p-sm rounded-lg flex gap-xs items-start mb-lg border border-[#ffedd5]">

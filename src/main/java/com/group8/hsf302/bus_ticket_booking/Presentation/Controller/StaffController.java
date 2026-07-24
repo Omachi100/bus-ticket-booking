@@ -42,6 +42,12 @@ public class StaffController {
                         HttpSession session,
                         Model model) {
         addCurrentStaff(session, model);
+
+        model.addAttribute(
+                "stationNames",
+                staffService.getStationNames()
+        );
+
         model.addAttribute("destinationFrom", destinationFrom);
         model.addAttribute("destinationTo", destinationTo);
         model.addAttribute("departureDate", departureDate);
@@ -118,23 +124,99 @@ public class StaffController {
     }
 
     @GetMapping("/bookings/new")
-    public String newBooking(@RequestParam UUID tripId,
-                             @RequestParam Integer pickupOrder,
-                             @RequestParam Integer dropoffOrder,
-                             @RequestParam(name = "selectedSeats", required = false) List<String> selectedSeats,
-                             HttpSession session,
-                             Model model,
-                             RedirectAttributes redirectAttributes) {
+    public String newBooking(
+            @RequestParam UUID tripId,
+            @RequestParam Integer pickupOrder,
+            @RequestParam Integer dropoffOrder,
+            @RequestParam(
+                    name = "selectedSeats",
+                    required = false
+            ) List<String> selectedSeats,
+            HttpSession session,
+            Model model,
+            RedirectAttributes redirectAttributes
+    ) {
         addCurrentStaff(session, model);
+
         if (selectedSeats == null || selectedSeats.isEmpty()) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Vui lòng chọn ít nhất một ghế.");
-            return "redirect:/staff/trips/" + tripId + "/seats?pickupOrder=" + pickupOrder + "&dropoffOrder=" + dropoffOrder;
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage",
+                    "Vui lòng chọn ít nhất một ghế."
+            );
+
+            return "redirect:/staff/trips/"
+                    + tripId
+                    + "/seats?pickupOrder="
+                    + pickupOrder
+                    + "&dropoffOrder="
+                    + dropoffOrder;
         }
+
+        StaffTripViewModel trip =
+                staffService.getTrip(tripId);
+
+        List<StaffRouteStationViewModel> routeStations =
+                staffService.getRouteStations(tripId);
+
+        StaffRouteStationViewModel pickupStation =
+                routeStations.stream()
+                        .filter(station ->
+                                station.stationOrder()
+                                        .equals(pickupOrder)
+                        )
+                        .findFirst()
+                        .orElseThrow(() ->
+                                new StaffBusinessException(
+                                        "Không tìm thấy điểm đón."
+                                )
+                        );
+
+        StaffRouteStationViewModel dropoffStation =
+                routeStations.stream()
+                        .filter(station ->
+                                station.stationOrder()
+                                        .equals(dropoffOrder)
+                        )
+                        .findFirst()
+                        .orElseThrow(() ->
+                                new StaffBusinessException(
+                                        "Không tìm thấy điểm trả."
+                                )
+                        );
+
         model.addAttribute("tripId", tripId);
-        model.addAttribute("pickupOrder", pickupOrder);
-        model.addAttribute("dropoffOrder", dropoffOrder);
-        model.addAttribute("selectedSeats", selectedSeats);
-        model.addAttribute("bookingTypes", BookingType.values());
+        model.addAttribute("trip", trip);
+
+        model.addAttribute(
+                "pickupOrder",
+                pickupOrder
+        );
+
+        model.addAttribute(
+                "dropoffOrder",
+                dropoffOrder
+        );
+
+        model.addAttribute(
+                "pickupStation",
+                pickupStation
+        );
+
+        model.addAttribute(
+                "dropoffStation",
+                dropoffStation
+        );
+
+        model.addAttribute(
+                "selectedSeats",
+                selectedSeats
+        );
+
+        model.addAttribute(
+                "bookingTypes",
+                BookingType.values()
+        );
+
         return "staff/passenger-info";
     }
 

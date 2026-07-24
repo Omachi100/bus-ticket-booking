@@ -46,4 +46,12 @@ public class RouteStationRepoImpl
                         stationOrder
                 );
     }
+
+
+    @Override
+    public List<RouteStation> findAll() {
+        return routeStationJpaRepo.findAll();
+    }
+
+
 }

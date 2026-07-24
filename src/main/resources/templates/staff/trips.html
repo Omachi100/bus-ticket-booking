@@ -248,22 +248,67 @@
 </div>
 <div class="p-lg">
 <div class="grid grid-cols-1 md:grid-cols-3 gap-lg">
-<!-- Điểm đi -->
-<div class="flex flex-col gap-base relative">
-<label class="font-label-sm text-label-sm text-on-surface">Điểm đi</label>
-<div class="relative">
-<span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-on-surface-variant" data-icon="location_on">location_on</span>
-<input class="w-full h-12 pl-10 pr-sm rounded-[10px] border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary bg-surface outline-none transition-shadow text-body-md" name="destinationFrom" required="" th:value="${destinationFrom}" type="text"/>
-</div>
-</div>
-<!-- Điểm đến -->
-<div class="flex flex-col gap-base">
-<label class="font-label-sm text-label-sm text-on-surface">Điểm đến</label>
-<div class="relative">
-<span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-on-surface-variant" data-icon="pin_drop">pin_drop</span>
-<input class="w-full h-12 pl-10 pr-sm rounded-[10px] border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary bg-surface outline-none transition-shadow text-body-md" name="destinationTo" required="" th:value="${destinationTo}" type="text"/>
-</div>
-</div>
+    <!-- Điểm đi -->
+    <div class="flex flex-col gap-base relative">
+        <label class="font-label-sm text-label-sm text-on-surface">
+            Điểm đi
+        </label>
+
+        <div class="relative">
+        <span
+                class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-on-surface-variant"
+                data-icon="location_on">
+            location_on
+        </span>
+
+            <input
+                    id="destinationFrom"
+                    class="w-full h-12 pl-10 pr-sm rounded-[10px] border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary bg-surface outline-none transition-shadow text-body-md"
+                    name="destinationFrom"
+                    type="text"
+                    list="stationSuggestions"
+                    autocomplete="off"
+                    placeholder="Nhập điểm đi"
+                    th:value="${destinationFrom}"
+                    required
+            />
+        </div>
+    </div>
+
+    <!-- Điểm đến -->
+    <div class="flex flex-col gap-base relative">
+        <label class="font-label-sm text-label-sm text-on-surface">
+            Điểm đến
+        </label>
+
+        <div class="relative">
+        <span
+                class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-on-surface-variant"
+                data-icon="pin_drop">
+            pin_drop
+        </span>
+
+            <input
+                    id="destinationTo"
+                    class="w-full h-12 pl-10 pr-sm rounded-[10px] border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary bg-surface outline-none transition-shadow text-body-md"
+                    name="destinationTo"
+                    type="text"
+                    list="stationSuggestions"
+                    autocomplete="off"
+                    placeholder="Nhập điểm đến"
+                    th:value="${destinationTo}"
+                    required
+            />
+        </div>
+    </div>
+
+    <!-- Danh sách gợi ý địa điểm lấy từ database -->
+    <datalist id="stationSuggestions">
+        <option
+                th:each="stationName : ${stationNames}"
+                th:value="${stationName}">
+        </option>
+    </datalist>
 <!-- Ngày khởi hành -->
 <div class="flex flex-col gap-base">
 <label class="font-label-sm text-label-sm text-on-surface">Ngày khởi hành</label>
@@ -383,4 +428,39 @@
 </div>
 </main>
 </div>
-</body></html>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const fromInput = document.getElementById('destinationFrom');
+        const toInput = document.getElementById('destinationTo');
+
+        if (!fromInput || !toInput) {
+            return;
+        }
+
+        const form = fromInput.closest('form');
+
+        if (!form) {
+            return;
+        }
+
+        form.addEventListener('submit', function (event) {
+            const fromValue = fromInput.value
+                .trim()
+                .toLocaleLowerCase('vi-VN');
+
+            const toValue = toInput.value
+                .trim()
+                .toLocaleLowerCase('vi-VN');
+
+            if (fromValue === toValue) {
+                event.preventDefault();
+                alert('Điểm đi và điểm đến không được giống nhau.');
+                toInput.focus();
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

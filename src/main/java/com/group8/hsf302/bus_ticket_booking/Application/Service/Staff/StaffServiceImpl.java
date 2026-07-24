@@ -108,6 +108,29 @@ public class StaffServiceImpl implements StaffService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<String> getStationNames() {
+        return routeStationRepo.findAll()
+                .stream()
+                .filter(Objects::nonNull)
+                .filter(routeStation -> routeStation.getStation() != null)
+                .map(routeStation -> routeStation.getStation().getName())
+                .filter(Objects::nonNull)
+                .map(String::trim)
+                .filter(name -> !name.isBlank())
+                .distinct()
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList();
+    }
+
+
+
+
+
+
+
+
+    @Override
+    @Transactional(readOnly = true)
     public StaffTripViewModel getTrip(
             UUID tripId
     ) {
