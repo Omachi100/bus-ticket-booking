@@ -95,7 +95,7 @@ public class StaffServiceImpl implements StaffService {
         return trips.stream()
                 .filter(Objects::nonNull)
                 .filter(trip ->
-                        trip.getStatus() == Status.AVAILABLE
+                        trip.getStatus() == TripStatus.SCHEDULED
                 )
                 .filter(trip ->
                         trip.getDepartureTime() != null
@@ -1034,7 +1034,7 @@ public class StaffServiceImpl implements StaffService {
         }
 
         if (trip.getStatus()
-                == Status.NOT_AVAILABLE) {
+                != TripStatus.SCHEDULED) {
             throw new StaffBusinessException(
                     "Trip is not available"
             );
@@ -1393,7 +1393,7 @@ public class StaffServiceImpl implements StaffService {
                         )
                 );
 
-        if (trip.getStatus() != Status.AVAILABLE) {
+        if (trip.getStatus() != TripStatus.SCHEDULED) {
             throw new StaffBusinessException(
                     "Trip is not available for sale"
             );
