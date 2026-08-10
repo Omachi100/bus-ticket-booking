@@ -34,3 +34,7 @@ build/
 
 ###set up DB###
 application.properties
+
+
+app.log
+*.log
